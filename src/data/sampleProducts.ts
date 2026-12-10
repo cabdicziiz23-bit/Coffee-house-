@@ -1,0 +1,221 @@
+import { Product } from '../types';
+
+export const STUDIO_IMAGES = {
+  hero: '/src/assets/images/hero_coffee_house_1796906246303.jpg',
+  espresso: '/src/assets/images/product_espresso_gold_1796906247596.jpg',
+  cappuccino: '/src/assets/images/product_cappuccino_art_1796906246438.jpg',
+  icedLatte: '/src/assets/images/product_iced_latte_1796906246636.jpg',
+  mocha: '/src/assets/images/product_mocha_reserve_1796906246147.jpg',
+  pastry: '/src/assets/images/product_artisan_pastry_1796906246709.jpg',
+};
+
+export const SAMPLE_PRODUCTS: Product[] = [
+  {
+    id: 'espresso-gold-double',
+    name: 'Reserve Double Espresso',
+    nameSo: 'Espresso Laba-Laab ah (Reserve)',
+    description:
+      'Velvety double shot pulled from Ethiopian Yirgacheffe & Colombian beans with rich hazelnut crema.',
+    descriptionSo:
+      'Laba cabbir oo espresso ah oo laga miiray digirta Itoobiya iyo Kolombiya oo leh kareem dhadhan fiican.',
+    category: 'espresso',
+    price: 3.75,
+    imageUrl: STUDIO_IMAGES.espresso,
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 3,
+  },
+  {
+    id: 'espresso-macchiato-caramel',
+    name: 'Roasted Honey Cortado',
+    nameSo: 'Cortado Malab Duban',
+    description:
+      'Balanced double ristretto kissed with warm silky milk and a touch of wildflower honey.',
+    descriptionSo:
+      'Espresso dheellitiran oo lagu daray caano diirran iyo dhibic malab dabiici ah.',
+    category: 'espresso',
+    price: 4.25,
+    originalPrice: 5.0,
+    imageUrl: STUDIO_IMAGES.espresso,
+    featured: false,
+    popular: false,
+    isSpecialOffer: true,
+    available: true,
+    prepTimeMinutes: 3,
+  },
+  {
+    id: 'cappuccino-rosetta-classic',
+    name: 'Artisan Gold Cappuccino',
+    nameSo: 'Cappuccino Dahabi ah',
+    description:
+      'Classic double espresso beneath dense, glossy microfoam crafted with organic whole milk.',
+    descriptionSo:
+      'Espresso labalaab ah oo hoos jira xumbo caano jilicsan oo si farshaxan leh loo diyaariyay.',
+    category: 'cappuccino',
+    price: 4.95,
+    imageUrl: STUDIO_IMAGES.cappuccino,
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 4,
+  },
+  {
+    id: 'cappuccino-cardamom-velvet',
+    name: 'Spiced Cardamom Cappuccino',
+    nameSo: 'Cappuccino Hayl Leh',
+    description:
+      'Signature house cappuccino infused with freshly cracked green cardamom pods and demerara.',
+    descriptionSo:
+      'Cappuccino gaar ah oo lagu udgooneeyay hayl cusub iyo sonkor bunni ah.',
+    category: 'cappuccino',
+    price: 4.5,
+    originalPrice: 5.5,
+    imageUrl: STUDIO_IMAGES.cappuccino,
+    featured: false,
+    popular: true,
+    isSpecialOffer: true,
+    available: true,
+    prepTimeMinutes: 4,
+  },
+  {
+    id: 'latte-madagascar-vanilla',
+    name: 'Madagascar Vanilla Silk Latte',
+    nameSo: 'Latte Fanilla & Caano Xariir ah',
+    description:
+      'Smooth house espresso folded into steamed milk and real Madagascar vanilla bean infusion.',
+    descriptionSo:
+      'Espresso jilicsan oo lagu daray caano uumi leh iyo dhadhan fanilla dabiici ah.',
+    category: 'latte',
+    price: 5.4,
+    imageUrl: STUDIO_IMAGES.cappuccino,
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 4,
+  },
+  {
+    id: 'mocha-belgian-dark',
+    name: '70% Belgian Dark Mocha',
+    nameSo: 'Mocha Shukulaato Madow ah',
+    description:
+      'Single-origin espresso melted into dark Belgian cacao ganache, velvety milk, and cocoa dust.',
+    descriptionSo:
+      'Espresso kulul oo lagu dhalaaliyay shukulaato madow oo Belgian ah iyo caano diirran.',
+    category: 'mocha',
+    price: 5.75,
+    imageUrl: STUDIO_IMAGES.mocha,
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 5,
+  },
+  {
+    id: 'mocha-hazelnut-praline',
+    name: 'Hazelnut Praline Mocha',
+    nameSo: 'Mocha Hazelnut & Shukulaato',
+    description:
+      'Indulgent roasted hazelnut cream blended with dark chocolate and bold espresso.',
+    descriptionSo:
+      'Kareem hazelnut la dubay oo lagu daray shukulaato madow iyo espresso adag.',
+    category: 'mocha',
+    price: 5.1,
+    originalPrice: 6.25,
+    imageUrl: STUDIO_IMAGES.mocha,
+    featured: false,
+    popular: false,
+    isSpecialOffer: true,
+    available: true,
+    prepTimeMinutes: 5,
+  },
+  {
+    id: 'iced-caramel-macchiato',
+    name: 'Iced Salted Caramel Latte',
+    nameSo: 'Latte Qabow oo Karamel Leh',
+    description:
+      'Chilled espresso ribbons swirled through cold oat or whole milk and burnt caramel drizzle.',
+    descriptionSo:
+      'Espresso qabow oo lagu qasay caano qabow iyo karamel macaan oo baraf leh.',
+    category: 'iced-coffee',
+    price: 5.95,
+    imageUrl: STUDIO_IMAGES.icedLatte,
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 4,
+  },
+  {
+    id: 'iced-nitro-cold-brew',
+    name: '18-Hour Reserve Cold Brew',
+    nameSo: 'Qaxwe Qabow (18-Saac La Miiray)',
+    description:
+      'Slow-steeped single-origin cold brew served over crystal ice with subtle dark cocoa notes.',
+    descriptionSo:
+      'Qaxwe si tartiib ah loo qaboojiyay 18 saacadood oo leh dhadhan shukulaato dabiici ah.',
+    category: 'iced-coffee',
+    price: 4.85,
+    imageUrl: STUDIO_IMAGES.icedLatte,
+    featured: false,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 3,
+  },
+  {
+    id: 'tea-somali-spiced-shaah',
+    name: 'Heritage Somali Spiced Shaah',
+    nameSo: 'Shaah Soomaali Xawaash Leh',
+    description:
+      'Loose-leaf black tea simmered with fragrant cardamom, Ceylon cinnamon, cloves, and warm milk.',
+    descriptionSo:
+      'Shaah madow oo lagu kariyay hayl, qorfe, dhegayare, iyo caano cusub oo caraf leh.',
+    category: 'tea',
+    price: 3.95,
+    imageUrl: '',
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 5,
+  },
+  {
+    id: 'tea-ceremonial-matcha',
+    name: 'Uji Ceremonial Matcha Latte',
+    nameSo: 'Shaah Cagaaran (Matcha Latte)',
+    description:
+      'Stone-ground first-harvest Japanese matcha whisked to velvet foam with steamed milk.',
+    descriptionSo:
+      'Matcha asal ah oo si fiican loogu garaacay caano diirran oo jilicsan.',
+    category: 'tea',
+    price: 5.25,
+    originalPrice: 6.0,
+    imageUrl: '',
+    featured: false,
+    popular: false,
+    isSpecialOffer: true,
+    available: true,
+    prepTimeMinutes: 4,
+  },
+  {
+    id: 'pastry-croissant-tart-duo',
+    name: 'Butter Croissant & Ganache Tart',
+    nameSo: 'Croissant Subag & Tart Shukulaato',
+    description:
+      'Flaky laminated French butter croissant paired with a dark Valrhona chocolate ganache tartlet.',
+    descriptionSo:
+      'Croissant subag leh oo qolof jilicsan leh iyo keeg yar oo shukulaato madow ah.',
+    category: 'snacks-desserts',
+    price: 6.25,
+    imageUrl: STUDIO_IMAGES.pastry,
+    featured: true,
+    popular: true,
+    isSpecialOffer: false,
+    available: true,
+    prepTimeMinutes: 3,
+  },
+];
