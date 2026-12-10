@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COFFEE HOUSE — Specialty Coffee & Artisanal Café</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        background-color: #FAF6F0;
+        color: #1A130E;
+      }
+      h1, h2, h3, .font-display {
+        font-family: 'Playfair Display', Georgia, serif;
+      }
+      .font-mono, .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-[#C69749]/25">
+    <div id="app"></div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        onAuthStateChanged,
+        signInWithPopup,
+        signOut,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        sendEmailVerification,
+        updateProfile,
+      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+      import {
+        getFirestore,
+        collection,
+        doc,
+        getDoc,
+        getDocs,
+        setDoc,
+        updateDoc,
+        deleteDoc,
+        onSnapshot,
+        query,
+        where,
+        limit,
+        orderBy,
+        serverTimestamp,
+      } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+      // Load Firebase config from /firebase-applet-config.json (or replace with your Firebase Web Config when hosting standalone)
+      let firebaseConfig = null;
+      try {
+        const res = await fetch('/firebase-applet-config.json');
+        if (res.ok) firebaseConfig = await res.json();
+      } catch {
+        // Fallback placeholder if opened via file:// without server
+      }
+
+      const app = firebaseConfig ? initializeApp(firebaseConfig) : null;
+      const auth = app ? getAuth(app) : null;
+      const db = app ? getFirestore(app, firebaseConfig.firestoreDatabaseId) : null;
+      const googleProvider = app ? new GoogleAuthProvider() : null;
+      if (googleProvider) googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+      const ADMIN_EMAIL = 'cabdicziiz23@gmail.com';
+
+      const SAMPLE_PRODUCTS = [
+        { id: 'espresso-gold-double', name: 'Reserve Double Espresso', nameSo: 'Espresso Laba-Laab ah', description: 'Velvety double shot with rich hazelnut crema.', descriptionSo: 'Laba cabbir oo espresso ah oo kareem leh.', category: 'espresso', price: 3.75, imageUrl: '/src/assets/images/product_espresso_gold_1796906247596.jpg', featured: true, popular: true, isSpecialOffer: false, available: true, prepTimeMinutes: 3 },
+        { id: 'cappuccino-rosetta-classic', name: 'Artisan Gold Cappuccino', nameSo: 'Cappuccino Dahabi ah', description: 'Classic double espresso beneath glossy microfoam.', descriptionSo: 'Espresso iyo xumbo caano jilicsan.', category: 'cappuccino', price: 4.95, imageUrl: '/src/assets/images/product_cappuccino_art_1796906246438.jpg', featured: true, popular: true, isSpecialOffer: false, available: true, prepTimeMinutes: 4 },
+        { id: 'latte-madagascar-vanilla', name: 'Madagascar Vanilla Silk Latte', nameSo: 'Latte Fanilla & Caano Xariir ah', description: 'Smooth espresso folded into steamed vanilla milk.', descriptionSo: 'Espresso lagu daray caano fanilla leh.', category: 'latte', price: 5.4, imageUrl: '/src/assets/images/product_cappuccino_art_1796906246438.jpg', featured: true, popular: true, isSpecialOffer: false, available: true, prepTimeMinutes: 4 },
+        { id: 'mocha-belgian-dark', name: '70% Belgian Dark Mocha', nameSo: 'Mocha Shukulaato Madow ah', description: 'Single-origin espresso melted into dark Belgian cacao.', descriptionSo: 'Espresso iyo shukulaato madow oo Belgian ah.', category: 'mocha', price: 5.75, originalPrice: 6.5, imageUrl: '/src/assets/images/product_mocha_reserve_1796906246147.jpg', featured: true, popular: true, isSpecialOffer: true, available: true, prepTimeMinutes: 5 },
+        { id: 'iced-caramel-macchiato', name: 'Iced Salted Caramel Latte', nameSo: 'Latte Qabow oo Karamel Leh', description: 'Chilled espresso swirled through cold milk and caramel.', descriptionSo: 'Espresso qabow oo baraf iyo karamel leh.', category: 'iced-coffee', price: 5.95, imageUrl: '/src/assets/images/product_iced_latte_1796906246636.jpg', featured: true, popular: true, isSpecialOffer: false, available: true, prepTimeMinutes: 4 },
+        { id: 'tea-somali-spiced-shaah', name: 'Heritage Somali Spiced Shaah', nameSo: 'Shaah Soomaali Xawaash Leh', description: 'Black tea simmered with cardamom, cinnamon, and milk.', descriptionSo: 'Shaah hayl, qorfe, dhegayare, iyo caano leh.', category: 'tea', price: 3.95, imageUrl: '', featured: true, popular: true, isSpecialOffer: false, available: true, prepTimeMinutes: 5 },
+        { id: 'pastry-croissant-tart-duo', name: 'Butter Croissant & Ganache Tart', nameSo: 'Croissant Subag & Tart Shukulaato', description: 'Flaky French butter croissant and chocolate tart.', descriptionSo: 'Croissant subag leh iyo keeg shukulaato ah.', category: 'snacks-desserts', price: 6.25, originalPrice: 7.25, imageUrl: '/src/assets/images/product_artisan_pastry_1796906246709.jpg', featured: true, popular: true, isSpecialOffer: true, available: true, prepTimeMinutes: 3 },
+      ];
+
+      const I18N = {
+        en: {
+          welcome: 'Welcome to COFFEE HOUSE',
+          subtitle: 'Sign in so we know who is ordering and can track your drinks live.',
+          googleBtn: 'Continue with Google',
+          home: 'Home', menu: 'Menu', offers: 'Offers', track: 'Track Order', account: 'Account', admin: 'Admin',
+          bag: 'Bag', search: 'Search coffee, tea, pastry...', add: 'Add to Bag', checkout: 'Checkout',
+          placeOrder: 'Confirm & Place Order', signOut: 'Sign Out',
+          cats: { all: 'All', espresso: 'Espresso', cappuccino: 'Cappuccino', latte: 'Latte', mocha: 'Mocha', 'iced-coffee': 'Iced Coffee', tea: 'Tea', 'snacks-desserts': 'Snacks & Desserts' },
+        },
+        so: {
+          welcome: 'Ku Soo Dhawoow COFFEE HOUSE',
+          subtitle: 'Fadlan soo gal si aan kuugu kaydino magacaaga iyo dalabyadaada tooska ah.',
+          googleBtn: 'Ku Soo Gal Google',
+          home: 'Bogga Hore', menu: 'Liiska', offers: 'Qiimo Dhimis', track: 'La Soco Dalabka', account: 'Akoonka', admin: 'Maamulka',
+          bag: 'Dambiisha', search: 'Raadi qaxwe, shaah, doolsho...', add: 'Ku Dar Dambiisha', checkout: 'Bixinta',
+          placeOrder: 'Xaqiiji & Dir Dalabka', signOut: 'Ka Bax',
+          cats: { all: 'Dhammaan', espresso: 'Espresso', cappuccino: 'Cappuccino', latte: 'Latte', mocha: 'Mocha', 'iced-coffee': 'Qaxwe Qabow', tea: 'Shaah', 'snacks-desserts': 'Macmacaan' },
+        }
+      };
+
+      const state = {
+        lang: localStorage.getItem('ch_html_lang') === 'so' ? 'so' : 'en',
+        view: 'home',
+        category: 'all',
+        search: '',
+        user: null,
+        isAdmin: false,
+        authReady: false,
+        authError: '',
+        products: [...SAMPLE_PRODUCTS],
+        cart: JSON.parse(localStorage.getItem('ch_html_cart') || '[]'),
+        cartOpen: false,
+        orders: [],
+        activeOrder: null,
+        paymentMethod: 'cash',
+        deliveryType: 'pickup',
+      };
+
+      function t() { return I18N[state.lang]; }
+      function saveCart() { localStorage.setItem('ch_html_cart', JSON.stringify(state.cart)); }
+      function money(v) { return `$${Number(v || 0).toFixed(2)}`; }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      if (auth) {
+        onAuthStateChanged(auth, async (u) => {
+          state.user = u;
+          state.authReady = true;
+          state.isAdmin = Boolean(u && u.emailVerified && u.email === ADMIN_EMAIL);
+          if (u && db) {
+            try {
+              const adminSnap = await getDoc(doc(db, 'admins', u.uid));
+              if (adminSnap.exists()) state.isAdmin = true;
+            } catch {}
+            try {
+              const uRef = doc(db, 'users', u.uid);
+              const uSnap = await getDoc(uRef);
+              if (!uSnap.exists() && u.emailVerified) {
+                await setDoc(uRef, {
+                  userId: u.uid,
+                  displayName: (u.displayName || 'Coffee Guest').slice(0, 100),
+                  email: (u.email || 'guest@coffeehouse.app').slice(0, 150),
+                  phone: '',
+                  defaultAddress: '',
+                  preferredLanguage: state.lang,
+                  favoriteProductIds: [],
+                  role: 'customer',
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp(),
+                });
+              }
+            } catch {}
+            try {
+              const qOrders = state.isAdmin
+                ? query(collection(db, 'orders'), orderBy('createdAt', 'desc'), limit(40))
+                : query(collection(db, 'orders'), where('userId', '==', u.uid), limit(25));
+              onSnapshot(qOrders, (snap) => {
+                state.orders = snap.docs.map((d) => d.data());
+                if (!state.activeOrder && state.orders.length > 0) {
+                  state.activeOrder = state.orders[0];
+                }
+                render();
+              });
+            } catch {}
+          }
+          render();
+        });
+
+        onSnapshot(query(collection(db, 'products'), limit(60)), (snap) => {
+          if (!snap.empty) {
+            state.products = snap.docs.map((d) => d.data());
+            render();
+          }
+        });
+      } else {
+        state.authReady = true;
+      }
+
+      window.chAction = {
+        setLang(l) {
+          state.lang = l;
+          localStorage.setItem('ch_html_lang', l);
+          render();
+        },
+        setView(v) {
+          state.view = v;
+          render();
+        },
+        setCat(c) {
+          state.category = c;
+          render();
+        },
+        setSearch(val) {
+          state.search = val;
+          render();
+        },
+        toggleCart(open) {
+          state.cartOpen = open;
+          render();
+        },
+        addToCart(id) {
+          const p = state.products.find((x) => x.id === id);
+          if (!p) return;
+          const existing = state.cart.find((i) => i.product.id === id);
+          if (existing) existing.quantity += 1;
+          else state.cart.push({ product: p, quantity: 1 });
+          saveCart();
+          render();
+        },
+        qty(id, delta) {
+          state.cart = state.cart
+            .map((i) => (i.product.id === id ? { ...i, quantity: i.quantity + delta } : i))
+            .filter((i) => i.quantity > 0);
+          saveCart();
+          render();
+        },
+        async loginGoogle() {
+          if (!auth || !googleProvider) return;
+          state.authError = '';
+          try {
+            await signInWithPopup(auth, googleProvider);
+          } catch (err) {
+            state.authError = err.message || 'Sign-in failed';
+            render();
+          }
+        },
+        async logout() {
+          if (auth) await signOut(auth);
+        },
+        async submitOrder(e) {
+          e.preventDefault();
+          if (!state.user || !db || state.cart.length === 0) return;
+          const fd = new FormData(e.target);
+          const subtotal = state.cart.reduce((s, i) => s + i.product.price * i.quantity, 0);
+          const deliveryFee = state.deliveryType === 'delivery' && subtotal < 25 ? 3 : 0;
+          const total = Number((subtotal + deliveryFee).toFixed(2));
+          const orderId = `ord_${Date.now()}_${state.user.uid.slice(0, 6)}`;
+          const orderObj = {
+            id: orderId,
+            orderNumber: `CH-${String(Date.now()).slice(-4)}`,
+            userId: state.user.uid,
+            customerName: String(fd.get('name') || state.user.displayName || 'Guest').slice(0, 100),
+            customerEmail: String(state.user.email || 'guest@coffeehouse.app').slice(0, 150),
+            customerPhone: String(fd.get('phone') || '').slice(0, 40),
+            deliveryType: state.deliveryType,
+            deliveryAddress: state.deliveryType === 'delivery' ? String(fd.get('address') || 'Address').slice(0, 300) : 'COFFEE HOUSE Counter',
+            items: state.cart.map((i) => ({
+              productId: i.product.id,
+              name: i.product.name,
+              nameSo: i.product.nameSo,
+              price: i.product.price,
+              quantity: i.quantity,
+              imageUrl: i.product.imageUrl || '',
+            })),
+            subtotal: Number(subtotal.toFixed(2)),
+            discount: 0,
+            deliveryFee,
+            total,
+            paymentMethod: state.paymentMethod,
+            paymentStatus: state.paymentMethod === 'cash' ? 'pending' : 'paid',
+            status: 'placed',
+            notes: String(fd.get('notes') || '').slice(0, 300),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+          await setDoc(doc(db, 'orders', orderId), orderObj);
+          state.cart = [];
+          saveCart();
+          state.cartOpen = false;
+          state.activeOrder = orderObj;
+          state.view = 'track';
+          render();
+        },
+        async updateOrderStatus(orderId, status) {
+          if (!db) return;
+          await updateDoc(doc(db, 'orders', orderId), { status, updatedAt: serverTimestamp() });
+        },
+        async deleteProduct(productId) {
+          if (!db) return;
+          await deleteDoc(doc(db, 'products', productId));
+        }
+      };
+
+      function renderProductCard(p) {
+        const title = state.lang === 'so' ? p.nameSo : p.name;
+        const desc = state.lang === 'so' ? p.descriptionSo : p.description;
+        const imgHtml = p.imageUrl
+          ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+          : `<div class="w-full h-full flex items-center justify-center bg-[#1A130E] text-[#D8AD60] text-xs uppercase tracking-widest">COFFEE HOUSE</div>`;
+
+        return `
+          <article class="flex flex-col bg-[#FDFBF7] border border-[#E5D9C8] rounded-xl overflow-hidden">
+            <div class="aspect-[4/3] bg-[#1A130E] overflow-hidden">${imgHtml}</div>
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="text-xs text-[#594131] uppercase tracking-wider mb-1">${escapeHtml(t().cats[p.category] || p.category)} · ${p.prepTimeMinutes} min</div>
+              <h3 class="text-lg font-display font-semibold mb-1">${escapeHtml(title)}</h3>
+              <p class="text-sm text-[#594131] mb-4 flex-1">${escapeHtml(desc)}</p>
+              <div class="flex items-center justify-between pt-3 border-t border-[#E5D9C8]">
+                <span class="font-semibold tabular-nums">${money(p.price)}</span>
+                <button onclick="chAction.addToCart('${escapeHtml(p.id)}')" class="px-4 py-2 bg-[#1A130E] text-[#FAF6F0] text-xs font-semibold rounded-lg hover:bg-[#C69749] hover:text-[#110B08] cursor-pointer">${t().add}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function render() {
+        const root = document.getElementById('app');
+        if (!state.authReady) {
+          root.innerHTML = `<div class="min-h-screen bg-[#110B08] text-[#D8AD60] flex items-center justify-center font-display text-lg">COFFEE HOUSE...</div>`;
+          return;
+        }
+
+        if (!state.user) {
+          root.innerHTML = `
+            <div class="min-h-screen bg-[#110B08] flex items-center justify-center p-6">
+              <div class="max-w-md w-full bg-[#FAF6F0] rounded-2xl p-8 border border-[#291D15]">
+                <div class="flex items-center justify-between mb-6">
+                  <span class="text-lg font-display font-bold tracking-wider">COFFEE HOUSE</span>
+                  <div class="flex gap-1 bg-[#F2EAE0] p-1 rounded-lg">
+                    <button onclick="chAction.setLang('en')" class="px-2.5 py-1 text-xs font-semibold rounded ${state.lang === 'en' ? 'bg-[#1A130E] text-[#FAF6F0]' : ''}">EN</button>
+                    <button onclick="chAction.setLang('so')" class="px-2.5 py-1 text-xs font-semibold rounded ${state.lang === 'so' ? 'bg-[#1A130E] text-[#FAF6F0]' : ''}">SO</button>
+                  </div>
+                </div>
+                <h1 class="text-3xl font-display font-semibold mb-2">${escapeHtml(t().welcome)}</h1>
+                <p class="text-sm text-[#594131] mb-6">${escapeHtml(t().subtitle)}</p>
+                ${state.authError ? `<p class="text-xs text-[#991B1B] bg-[#FEE2E2] p-3 rounded-lg mb-4">${escapeHtml(state.authError)}</p>` : ''}
+                <button onclick="chAction.loginGoogle()" class="w-full py-3 bg-[#1A130E] text-[#FAF6F0] text-sm font-semibold rounded-lg hover:bg-[#C69749] hover:text-[#110B08] cursor-pointer">${escapeHtml(t().googleBtn)}</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const totalBag = state.cart.reduce((s, i) => s + i.quantity, 0);
+        const filtered = state.products.filter((p) => {
+          if (state.view === 'offers' && !p.isSpecialOffer) return false;
+          if (state.category !== 'all' && p.category !== state.category) return false;
+          if (state.search) {
+            const q = state.search.toLowerCase();
+            return `${p.name} ${p.nameSo} ${p.description}`.toLowerCase().includes(q);
+          }
+          return true;
+        });
+
+        const subtotal = state.cart.reduce((s, i) => s + i.product.price * i.quantity, 0);
+
+        root.innerHTML = `
+          <div class="bg-[#110B08] text-[#FAF6F0] text-xs px-4 py-2">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+              <span class="text-[#D8AD60] truncate">${escapeHtml(state.user.displayName || state.user.email)}</span>
+              <div class="flex gap-1">
+                <button onclick="chAction.setLang('en')" class="px-2 py-0.5 rounded font-semibold ${state.lang === 'en' ? 'bg-[#C69749] text-[#110B08]' : ''}">EN</button>
+                <button onclick="chAction.setLang('so')" class="px-2 py-0.5 rounded font-semibold ${state.lang === 'so' ? 'bg-[#C69749] text-[#110B08]' : ''}">SO</button>
+              </div>
+            </div>
+          </div>
+
+          <header class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur border-b border-[#E5D9C8]">
+            <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-6">
+              <button onclick="chAction.setView('home')" class="text-xl font-display font-bold tracking-wider">COFFEE HOUSE</button>
+              <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#594131]">
+                <button onclick="chAction.setView('home')" class="${state.view === 'home' ? 'text-[#1A130E] font-semibold' : ''}">${t().home}</button>
+                <button onclick="chAction.setView('menu')" class="${state.view === 'menu' ? 'text-[#1A130E] font-semibold' : ''}">${t().menu}</button>
+                <button onclick="chAction.setView('offers')" class="${state.view === 'offers' ? 'text-[#1A130E] font-semibold' : ''}">${t().offers}</button>
+                <button onclick="chAction.setView('track')" class="${state.view === 'track' ? 'text-[#1A130E] font-semibold' : ''}">${t().track}</button>
+                <button onclick="chAction.setView('account')" class="${state.view === 'account' ? 'text-[#1A130E] font-semibold' : ''}">${t().account}</button>
+                ${state.isAdmin ? `<button onclick="chAction.setView('admin')" class="${state.view === 'admin' ? 'text-[#1A130E] font-semibold' : ''}">${t().admin}</button>` : ''}
+              </nav>
+              <button onclick="chAction.toggleCart(true)" class="px-4 py-2 bg-[#1A130E] text-[#FAF6F0] text-xs font-semibold rounded-lg">${t().bag} (${totalBag})</button>
+            </div>
+          </header>
+
+          <main class="max-w-7xl mx-auto px-4 py-10">
+            ${
+              state.view === 'track'
+                ? `<div class="max-w-2xl mx-auto bg-[#FDFBF7] border border-[#E5D9C8] rounded-xl p-6">
+                    <h2 class="text-2xl font-display font-semibold mb-4">${t().track}</h2>
+                    ${
+                      state.activeOrder
+                        ? `<p class="text-sm mb-2"><strong>${escapeHtml(state.activeOrder.orderNumber)}</strong> · ${escapeHtml(state.activeOrder.status.toUpperCase())}</p>
+                           <p class="text-sm text-[#594131]">Total: ${money(state.activeOrder.total)} (${escapeHtml(state.activeOrder.paymentMethod)})</p>`
+                        : `<p class="text-sm text-[#594131]">No active order yet.</p>`
+                    }
+                  </div>`
+                : state.view === 'account'
+                ? `<div class="max-w-2xl mx-auto bg-[#FDFBF7] border border-[#E5D9C8] rounded-xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <h2 class="text-xl font-display font-semibold">${escapeHtml(state.user.displayName || 'Guest')}</h2>
+                        <p class="text-xs text-[#594131]">${escapeHtml(state.user.email)}</p>
+                      </div>
+                      <button onclick="chAction.logout()" class="px-4 py-2 border border-[#E5D9C8] rounded-lg text-xs font-semibold">${t().signOut}</button>
+                    </div>
+                    <h3 class="font-semibold pt-4 border-t border-[#E5D9C8]">Orders (${state.orders.length})</h3>
+                    ${state.orders.map((o) => `<div class="p-3 bg-[#FAF6F0] rounded-lg flex justify-between text-sm"><span>${escapeHtml(o.orderNumber)} · ${escapeHtml(o.status)}</span><span class="font-semibold">${money(o.total)}</span></div>`).join('')}
+                  </div>`
+                : state.view === 'admin' && state.isAdmin
+                ? `<div class="space-y-6">
+                    <h2 class="text-2xl font-display font-semibold">${t().admin}</h2>
+                    <div class="bg-[#FDFBF7] border border-[#E5D9C8] rounded-xl p-6 space-y-3">
+                      <h3 class="font-semibold">Orders (${state.orders.length})</h3>
+                      ${state.orders.map((o) => `
+                        <div class="p-3 bg-[#FAF6F0] rounded-lg flex flex-wrap items-center justify-between gap-3 text-sm">
+                          <span><strong>${escapeHtml(o.orderNumber)}</strong> · ${escapeHtml(o.customerName)} · ${money(o.total)}</span>
+                          <select onchange="chAction.updateOrderStatus('${escapeHtml(o.id)}', this.value)" class="px-2 py-1 border border-[#E5D9C8] rounded text-xs">
+                            ${['placed', 'preparing', 'ready', 'out_for_delivery', 'completed', 'cancelled'].map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                          </select>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>`
+                : `
+                  <div class="mb-8 flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center">
+                    <input value="${escapeHtml(state.search)}" oninput="chAction.setSearch(this.value)" placeholder="${escapeHtml(t().search)}" class="px-4 py-2.5 bg-[#FDFBF7] border border-[#E5D9C8] rounded-lg text-sm w-full sm:w-80" />
+                    <div class="flex gap-2 overflow-x-auto">
+                      ${Object.keys(t().cats).map((c) => `
+                        <button onclick="chAction.setCat('${c}')" class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap ${state.category === c ? 'bg-[#1A130E] text-[#FAF6F0]' : 'bg-[#F2EAE0] text-[#594131]'}">${escapeHtml(t().cats[c])}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${filtered.map(renderProductCard).join('')}
+                  </div>
+                `
+            }
+          </main>
+
+          ${
+            state.cartOpen
+              ? `<div class="fixed inset-0 z-50 flex justify-end bg-[#110B08]/60">
+                  <div class="w-full max-w-md bg-[#FAF6F0] h-full p-6 flex flex-col justify-between overflow-y-auto">
+                    <div>
+                      <div class="flex items-center justify-between pb-4 border-b border-[#E5D9C8] mb-4">
+                        <h2 class="text-lg font-display font-semibold">${t().bag}</h2>
+                        <button onclick="chAction.toggleCart(false)" class="text-sm font-semibold">✕</button>
+                      </div>
+                      ${state.cart.map((i) => `
+                        <div class="flex items-center justify-between py-3 border-b border-[#E5D9C8] text-sm">
+                          <div>
+                            <p class="font-semibold">${escapeHtml(state.lang === 'so' ? i.product.nameSo : i.product.name)}</p>
+                            <p class="text-xs text-[#594131]">${money(i.product.price)}</p>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <button onclick="chAction.qty('${escapeHtml(i.product.id)}', -1)" class="px-2 py-1 border rounded">-</button>
+                            <span class="tabular-nums">${i.quantity}</span>
+                            <button onclick="chAction.qty('${escapeHtml(i.product.id)}', 1)" class="px-2 py-1 border rounded">+</button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                    ${
+                      state.cart.length > 0
+                        ? `<form onsubmit="chAction.submitOrder(event)" class="space-y-3 pt-4 border-t border-[#E5D9C8]">
+                            <input name="name" required value="${escapeHtml(state.user.displayName || '')}" placeholder="Name" class="w-full px-3 py-2 bg-[#FDFBF7] border border-[#E5D9C8] rounded text-sm" />
+                            <input name="phone" required placeholder="Phone" class="w-full px-3 py-2 bg-[#FDFBF7] border border-[#E5D9C8] rounded text-sm" />
+                            <select onchange="state.paymentMethod=this.value" class="w-full px-3 py-2 bg-[#FDFBF7] border border-[#E5D9C8] rounded text-sm">
+                              <option value="cash">Cash Payment</option>
+                              <option value="online_card">Online Card</option>
+                              <option value="evc_plus">EVC Plus</option>
+                            </select>
+                            <div class="flex justify-between font-semibold text-base pt-2">
+                              <span>Total</span>
+                              <span class="tabular-nums">${money(subtotal)}</span>
+                            </div>
+                            <button type="submit" class="w-full py-3 bg-[#C69749] text-[#110B08] text-sm font-semibold rounded-lg">${t().placeOrder}</button>
+                          </form>`
+                        : ''
+                    }
+                  </div>
+                </div>`
+              : ''
+          }
+        `;
+      }
+
+      render();
+    </script>
+  </body>
+</html>

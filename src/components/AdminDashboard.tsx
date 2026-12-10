@@ -940,6 +940,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   Cash, Online Card, and EVC Plus checkout flows create structured orders in <code className="font-mono text-xs bg-[#F2EAE0] px-1.5 py-0.5 rounded">/orders</code>. Connect Stripe Checkout or local EVC Plus merchant APIs via a server-side webhook that updates <code className="font-mono text-xs bg-[#F2EAE0] px-1.5 py-0.5 rounded">paymentStatus</code> to <code className="font-mono text-xs bg-[#F2EAE0] px-1.5 py-0.5 rounded">&apos;paid&apos;</code>.
                 </p>
               </div>
+              <div className="pt-4 border-t border-[#E5D9C8] flex flex-wrap items-center gap-3">
+                <a
+                  href="/coffee-house.html"
+                  download="coffee-house.html"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1A130E] text-[#FAF6F0] text-xs font-semibold rounded-lg hover:bg-[#C69749] hover:text-[#110B08] transition-colors"
+                >
+                  Download Single-File HTML (coffee-house.html)
+                </a>
+              </div>
             </div>
           )}
         </div>
